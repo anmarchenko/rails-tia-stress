@@ -1,0 +1,11 @@
+# frozen_string_literal: true
+
+module Workload
+  MODEL_COUNT = 3_000
+  PATH_COUNT = 7_000
+  FRONTEND_FILE_COUNT = 10_000
+
+  MODELS_PER_TEST = 200
+  PATHS_PER_TEST = 800
+  FRONTEND_FILES_PER_TEST = 1_000
+end

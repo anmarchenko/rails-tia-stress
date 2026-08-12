@@ -1,0 +1,55 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "fileutils"
+
+root = File.expand_path("..", __dir__)
+suite_count = Integer(ENV.fetch("WORKLOAD_SUITES", "8000"), 10)
+example_count = Integer(ENV.fetch("WORKLOAD_EXAMPLES", "75000"), 10)
+
+abort "WORKLOAD_SUITES must be positive" unless suite_count.positive?
+abort "WORKLOAD_EXAMPLES must be at least WORKLOAD_SUITES" if example_count < suite_count
+
+relative_output_dir = ENV.fetch("WORKLOAD_OUTPUT", "spec/generated")
+output_dir = File.expand_path(relative_output_dir, root)
+spec_root = File.join(root, "spec")
+
+abort "WORKLOAD_OUTPUT must be inside spec/" unless output_dir.start_with?("#{spec_root}/")
+
+FileUtils.rm_rf(output_dir)
+FileUtils.mkdir_p(output_dir)
+
+examples_per_suite, extra_examples = example_count.divmod(suite_count)
+global_example_index = 0
+
+suite_count.times do |suite_offset|
+  suite_number = suite_offset + 1
+  examples_in_suite = examples_per_suite + (suite_offset < extra_examples ? 1 : 0)
+  examples = Array.new(examples_in_suite) do
+    global_example_index += 1
+    <<~RUBY
+        it "executes high-cardinality TIA workload #{global_example_index}", workload_seed: #{global_example_index} do
+          summary = Workload::Runner.call(seed: #{global_example_index})
+
+          expect(summary.checksum).to be_positive
+          expect(summary.model_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_ALLOCATIONS", "3"), 10))
+          expect(summary.path_results).to eq(Workload::PATHS_PER_TEST)
+        end
+    RUBY
+  end.join("\n").lines.map { |line| line == "\n" ? line : "  #{line}" }.join
+
+  contents = <<~RUBY
+    # frozen_string_literal: true
+
+    require "rails_helper"
+
+    RSpec.describe "High-cardinality TIA workload suite #{format("%04d", suite_number)}", type: :model do
+    #{examples.rstrip}
+    end
+  RUBY
+
+  path = File.join(output_dir, format("tia_workload_%04d_spec.rb", suite_number))
+  File.write(path, contents)
+end
+
+puts "Generated #{suite_count} RSpec suites with #{example_count} examples in #{output_dir}"
