@@ -7,20 +7,11 @@ MODEL_COUNT = 3_000
 PATH_COUNT = 7_000
 FRONTEND_FILE_COUNT = 10_000
 MODELS_PER_TEST = 200
+MODEL_VARIANTS_PER_CLASS = 20
 PATH_RANDOM_SEED = 0xDADC0DE
-
-PATH_OPERATIONS = [
-  'tokens = tokens.map.with_index { |token, index| "#{index ^ SALT}-#{token.reverse}" }',
-  'tokens = tokens.rotate((seed + SHIFT) % tokens.length)',
-  'tokens = tokens.map { |token| (token.length + INDEX).even? ? token.upcase : token.downcase }',
-  'tokens = tokens.each_slice(WINDOW).map { |slice| slice.join("|") }',
-  'tokens = tokens.sort_by { |token| [(token.bytes.sum + SALT) % 31, token.length] }',
-  'tokens = tokens.flat_map { |token| [token, token.bytes.sum.to_s(36)] }',
-  'tokens = tokens.map { |token| token.tr("aeiou", "12345") }',
-  'tokens = tokens.reverse_each.with_index.map { |token, index| "#{token}:#{(seed + index + SALT) % 97}" }',
-  'tokens = tokens.partition { |token| (token.length + seed + SHIFT).odd? }.flatten',
-  'tokens = tokens.map { |token| token.scan(/.{1,#{CHUNK}}/).join("-") }'
-].freeze
+# Preserve the random-number stream used by existing path fixtures when their
+# implementation changes. These slots replace the former transformation list.
+PATH_SHAPE_SLOTS = (0...10).to_a.freeze
 
 root = File.expand_path("..", __dir__)
 models_dir = File.join(root, "app/models/workload_models")
@@ -36,17 +27,26 @@ MODEL_COUNT.times do |offset|
   number = offset + 1
   class_name = format("Model%04d", number)
   path = File.join(models_dir, format("model_%04d.rb", number))
+  variants = Array.new(MODEL_VARIANTS_PER_CLASS) do |variant_offset|
+    "    AllocationVariant#{format("%02d", variant_offset + 1)} = Struct.new(:seed)"
+  end.join("\n")
+  variant_names = Array.new(MODEL_VARIANTS_PER_CLASS) do |variant_offset|
+    "AllocationVariant#{format("%02d", variant_offset + 1)}"
+  end.join(", ")
   File.write(path, <<~RUBY)
     # frozen_string_literal: true
 
     module WorkloadModels
       class #{class_name} < SyntheticRecord
+    #{variants}
+        ALLOCATION_VARIANTS = [#{variant_names}].freeze
         PROFILE_BUCKET = #{number % 17}
 
         def workload_signature(seed)
           parts = [self.class.name, name, category, sequence, seed, PROFILE_BUCKET]
           parts.rotate(seed % parts.length).join(":")
         end
+
       end
     end
   RUBY
@@ -63,13 +63,11 @@ PATH_COUNT.times do |offset|
   model_offsets << path_random.rand(MODELS_PER_TEST) until model_offsets.uniq.length == subset_size
   model_offsets = model_offsets.uniq.shuffle(random: path_random)
   salt = path_random.rand(10_000..99_999)
-  shift = path_random.rand(1..23)
-  window = path_random.rand(2..5)
-  chunk = path_random.rand(2..6)
+  path_random.rand(1..23)
+  path_random.rand(2..5)
+  path_random.rand(2..6)
   operation_count = path_random.rand(3..6)
-  operations = PATH_OPERATIONS.sample(operation_count, random: path_random)
-    .map { |operation| "      #{operation}" }
-    .join("\n")
+  PATH_SHAPE_SLOTS.sample(operation_count, random: path_random)
   File.write(path, <<~RUBY)
     # frozen_string_literal: true
 
@@ -78,22 +76,16 @@ PATH_COUNT.times do |offset|
         INDEX = #{number}
         MODEL_OFFSETS = #{model_offsets.inspect}.freeze
         SALT = #{salt}
-        SHIFT = #{shift}
-        WINDOW = #{window}
-        CHUNK = #{chunk}
-        Result = Data.define(:label, :score, :tokens)
 
         def self.call(records_by_model, seed)
-          signatures = MODEL_OFFSETS.map do |model_offset|
+          score = MODEL_OFFSETS.sum do |model_offset|
             candidates = records_by_model.fetch(model_offset)
             record = candidates[(seed + SALT + model_offset) % candidates.length]
-            record.workload_signature(seed + INDEX + model_offset)
+            record.sequence + record.name.length + record.category.length
           end
-          tokens = signatures.flat_map { |signature| signature.split(":") }
-    #{operations}
-          score = tokens.sum(&:length) + (seed * INDEX + SALT) % 997
-          Result.new(label: "path-#{format("%04d", number)}-models-\#{MODEL_OFFSETS.length}", score: score, tokens: tokens)
+          score + (seed * INDEX + SALT) % 997
         end
+
       end
     end
   RUBY

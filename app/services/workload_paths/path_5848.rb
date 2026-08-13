@@ -5,24 +5,15 @@ module WorkloadPaths
     INDEX = 5848
     MODEL_OFFSETS = [51, 50, 136, 30, 182, 47, 29, 123, 119].freeze
     SALT = 52053
-    SHIFT = 12
-    WINDOW = 2
-    CHUNK = 2
-    Result = Data.define(:label, :score, :tokens)
 
     def self.call(records_by_model, seed)
-      signatures = MODEL_OFFSETS.map do |model_offset|
+      score = MODEL_OFFSETS.sum do |model_offset|
         candidates = records_by_model.fetch(model_offset)
         record = candidates[(seed + SALT + model_offset) % candidates.length]
-        record.workload_signature(seed + INDEX + model_offset)
+        record.sequence + record.name.length + record.category.length
       end
-      tokens = signatures.flat_map { |signature| signature.split(":") }
-      tokens = tokens.map.with_index { |token, index| "#{index ^ SALT}-#{token.reverse}" }
-      tokens = tokens.rotate((seed + SHIFT) % tokens.length)
-      tokens = tokens.reverse_each.with_index.map { |token, index| "#{token}:#{(seed + index + SALT) % 97}" }
-      tokens = tokens.map { |token| token.tr("aeiou", "12345") }
-      score = tokens.sum(&:length) + (seed * INDEX + SALT) % 997
-      Result.new(label: "path-5848-models-#{MODEL_OFFSETS.length}", score: score, tokens: tokens)
+      score + (seed * INDEX + SALT) % 997
     end
+
   end
 end

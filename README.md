@@ -8,10 +8,14 @@ Every example:
 
 - selects 200 of 3,000 Active Record model classes and builds them through
   FactoryBot, including a nested persisted account/project graph;
+- optionally allocates instances of 20 distinct named value-object classes
+  defined beside every selected model, approximating allocation-heavy factory
+  graphs while directly exercising TIA's class and ancestor tracking;
 - persists a configurable subset of those records to SQLite;
-- selects 800 of 7,000 heterogeneous service paths; every path executes its
-  own deterministic-random 3–12-model subset and transformation pipeline, and
-  allocates a named `Data` result class;
+- selects 800 of 7,000 heterogeneous service paths; every path touches its own
+  deterministic-random 3–12-model subset and returns a small aggregate. The
+  path work is intentionally minimal so the benchmark isolates TIA's per-file
+  tracking cost instead of measuring application string processing;
 - runs half of the service paths in a second thread, approximating Ruby work
   performed by an in-process Puma request thread; and
 - when TIA is enabled, selects 1,000 of 10,000 tracked JavaScript paths and adds them to the active
@@ -57,6 +61,16 @@ bundle exec rspec spec/generated
 thread. This is useful as a diagnostic comparison, not as the representative
 default. Set `WORKLOAD_CUSTOM_IMPACTED_FILES=false` to isolate native Ruby
 coverage from custom frontend path processing.
+
+`WORKLOAD_CUSTOM_IMPACTED_FILES_BATCH_SIZE=1` registers custom paths as they
+are observed rather than as one preassembled list.
+`WORKLOAD_ABSOLUTE_CUSTOM_IMPACTED_FILES=true` supplies the absolute paths
+shown in the public API example; serialized coverage remains repository-relative.
+
+`WORKLOAD_MODEL_VARIANTS=20` adds 4,000 short-lived value objects per example
+across 4,000 distinct classes defined in the same 200 selected model files.
+The test-level TIA benchmark uses this allocation-heavy setting while retaining
+600 fully initialized FactoryBot records per example.
 
 ## Regenerating source fixtures
 

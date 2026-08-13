@@ -8,6 +8,7 @@ RSpec.describe "High-cardinality TIA workload suite 0077", type: :model do
 
     expect(summary.checksum).to be_positive
     expect(summary.model_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_ALLOCATIONS", "3"), 10))
+    expect(summary.model_variant_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_VARIANTS", "0"), 10))
     expect(summary.path_results).to eq(Workload::PATHS_PER_TEST)
   end
 
@@ -16,6 +17,7 @@ RSpec.describe "High-cardinality TIA workload suite 0077", type: :model do
 
     expect(summary.checksum).to be_positive
     expect(summary.model_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_ALLOCATIONS", "3"), 10))
+    expect(summary.model_variant_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_VARIANTS", "0"), 10))
     expect(summary.path_results).to eq(Workload::PATHS_PER_TEST)
   end
 
@@ -24,6 +26,7 @@ RSpec.describe "High-cardinality TIA workload suite 0077", type: :model do
 
     expect(summary.checksum).to be_positive
     expect(summary.model_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_ALLOCATIONS", "3"), 10))
+    expect(summary.model_variant_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_VARIANTS", "0"), 10))
     expect(summary.path_results).to eq(Workload::PATHS_PER_TEST)
   end
 
@@ -32,6 +35,7 @@ RSpec.describe "High-cardinality TIA workload suite 0077", type: :model do
 
     expect(summary.checksum).to be_positive
     expect(summary.model_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_ALLOCATIONS", "3"), 10))
+    expect(summary.model_variant_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_VARIANTS", "0"), 10))
     expect(summary.path_results).to eq(Workload::PATHS_PER_TEST)
   end
 
@@ -40,6 +44,7 @@ RSpec.describe "High-cardinality TIA workload suite 0077", type: :model do
 
     expect(summary.checksum).to be_positive
     expect(summary.model_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_ALLOCATIONS", "3"), 10))
+    expect(summary.model_variant_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_VARIANTS", "0"), 10))
     expect(summary.path_results).to eq(Workload::PATHS_PER_TEST)
   end
 
@@ -48,6 +53,7 @@ RSpec.describe "High-cardinality TIA workload suite 0077", type: :model do
 
     expect(summary.checksum).to be_positive
     expect(summary.model_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_ALLOCATIONS", "3"), 10))
+    expect(summary.model_variant_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_VARIANTS", "0"), 10))
     expect(summary.path_results).to eq(Workload::PATHS_PER_TEST)
   end
 
@@ -56,6 +62,7 @@ RSpec.describe "High-cardinality TIA workload suite 0077", type: :model do
 
     expect(summary.checksum).to be_positive
     expect(summary.model_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_ALLOCATIONS", "3"), 10))
+    expect(summary.model_variant_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_VARIANTS", "0"), 10))
     expect(summary.path_results).to eq(Workload::PATHS_PER_TEST)
   end
 
@@ -64,6 +71,7 @@ RSpec.describe "High-cardinality TIA workload suite 0077", type: :model do
 
     expect(summary.checksum).to be_positive
     expect(summary.model_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_ALLOCATIONS", "3"), 10))
+    expect(summary.model_variant_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_VARIANTS", "0"), 10))
     expect(summary.path_results).to eq(Workload::PATHS_PER_TEST)
   end
 
@@ -72,6 +80,7 @@ RSpec.describe "High-cardinality TIA workload suite 0077", type: :model do
 
     expect(summary.checksum).to be_positive
     expect(summary.model_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_ALLOCATIONS", "3"), 10))
+    expect(summary.model_variant_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_VARIANTS", "0"), 10))
     expect(summary.path_results).to eq(Workload::PATHS_PER_TEST)
   end
 
@@ -80,6 +89,7 @@ RSpec.describe "High-cardinality TIA workload suite 0077", type: :model do
 
     expect(summary.checksum).to be_positive
     expect(summary.model_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_ALLOCATIONS", "3"), 10))
+    expect(summary.model_variant_instances).to eq(Workload::MODELS_PER_TEST * Integer(ENV.fetch("WORKLOAD_MODEL_VARIANTS", "0"), 10))
     expect(summary.path_results).to eq(Workload::PATHS_PER_TEST)
   end
 end
