@@ -64,8 +64,8 @@ coverage from custom frontend path processing.
 
 `WORKLOAD_CUSTOM_IMPACTED_FILES_BATCH_SIZE=1` registers custom paths as they
 are observed rather than as one preassembled list.
-`WORKLOAD_ABSOLUTE_CUSTOM_IMPACTED_FILES=true` supplies the absolute paths
-shown in the public API example; serialized coverage remains repository-relative.
+Custom impacted files are supplied as paths relative to the repository root,
+matching the customer workload represented by this benchmark.
 
 `WORKLOAD_MODEL_VARIANTS=20` adds 4,000 short-lived value objects per example
 across 4,000 distinct classes defined in the same 200 selected model files.

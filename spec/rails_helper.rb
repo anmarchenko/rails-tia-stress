@@ -34,9 +34,6 @@ RSpec.configure do |config|
 
     seed = RSpec.current_example.metadata.fetch(:workload_seed)
     files = Workload::FrontendFiles.for_seed(seed)
-    if ENV.fetch("WORKLOAD_ABSOLUTE_CUSTOM_IMPACTED_FILES", "false") == "true"
-      files = files.map { |file| Rails.root.join(file).to_s }
-    end
 
     batch_size = Integer(ENV.fetch("WORKLOAD_CUSTOM_IMPACTED_FILES_BATCH_SIZE", files.length.to_s), 10)
     raise ArgumentError, "WORKLOAD_CUSTOM_IMPACTED_FILES_BATCH_SIZE must be positive" unless batch_size.positive?
